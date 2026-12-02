@@ -37,6 +37,9 @@ resource "aws_instance" "lab_ec2" {
     Environment = var.environment
   }
   lifecycle {
-    ignore_changes = [associate_public_ip_address]
+    ignore_changes = [
+      associate_public_ip_address,
+      ami
+    ]
   }
 }
