@@ -250,3 +250,11 @@ aws ec2 start-instances --instance-ids i-01dfe8c2aafde46d4
 ### VPC Architecture
 
 ![AWS VPC resource map](screenshots/vpc-architecture.png)
+
+## Troubleshooting Knowledge Base
+
+This project maintains a dedicated troubleshooting knowledge base documenting real-world technical challenges, diagnostic techniques, root cause analysis, remediation attempts, and verified solutions.
+
+The knowledge base serves as both a technical reference and an educational resource for AWS CloudOps and DevOps engineers.
+
+[Explore the Troubleshooting Knowledge Base](troubleshooting/README.md)
