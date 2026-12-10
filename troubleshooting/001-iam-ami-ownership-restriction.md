@@ -219,8 +219,32 @@ All tests were performed using the AWS CLI with the
 `--dry-run` flag. No infrastructure was provisioned or modified.
 
 All nine authorization response codes matched expectations.
-Independent verification of the specific denial reasons
-remains pending.
+
+### Authorization Denial Analysis
+
+| Negative test | Denied resource | Assessment |
+|---|---|---|
+| Unauthorized AMI | AMI image | Consistent with policy |
+| Unauthorized instance type | EC2 instance | Consistent with policy |
+| Unauthorized EBS volume size | EBS volume | Consistent with policy |
+| Unauthorized EBS volume type | EBS volume | Consistent with policy |
+| Unauthorized subnet | Network interface | Consistent with policy |
+| Unauthorized security group | Security group | Consistent with policy |
+| Unauthorized environment tag | EC2 instance | Consistent with policy |
+| Unauthorized region | EC2 instance in us-east-1 | Consistent with policy |
+
+The regression script was enhanced to display readable
+authorization denial details while suppressing PowerShell
+error metadata and encoded authorization messages.
+
+Following this enhancement, all nine regression tests
+passed again with zero failures and zero unexpected errors.
+
+The reported denied resources are consistent with the
+intended IAM restrictions. Full decoding of every
+authorization failure context was not performed.
+
+No further IAM policy changes were required.
 
 **Current results:** 2 of 9 tests passed.
 

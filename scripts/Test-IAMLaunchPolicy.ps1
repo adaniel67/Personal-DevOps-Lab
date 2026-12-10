@@ -105,6 +105,13 @@ function Invoke-LaunchTest {
 
     Write-Host "  Expected: $expectedResponse"
     Write-Host "  Actual:   $actualResponse"
+    if ($actualResponse -eq "UnauthorizedOperation") {
+        $details = $response -replace '(?s)^.*?(aws: \[ERROR\]:)', '$1'
+        $details = $details -replace '(?s)Encoded authorization failure message:.*$', ''
+
+        Write-Host "  Authorization details:"
+        Write-Host $details.Trim()
+    }
 
     return [PSCustomObject]@{
         TestName = $testName
