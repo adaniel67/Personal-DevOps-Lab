@@ -155,7 +155,7 @@ Proposed condition:
 }
 ```
 
-Status: Pending implementation and validation.
+Status: Successful. On December 9, 2026, the revised IAM condition was implemented and validated through positive and negative EC2 authorization dry-run tests. The approved Amazon Linux AMI returned DryRunOperation, while the Canonical Ubuntu AMI returned UnauthorizedOperation, specifically identifying the AMI resource as unauthorized.
 
 The applicability of `aws:ResourceAccount` to the public AMIs involved in EC2 launch authorization must be verified before accepting this solution.
 
@@ -163,23 +163,72 @@ An explicit AMI allowlist remains a potential alternative if account-based restr
 
 ## 8. Resolution
 
-Pending investigation.
+The AMI ownership issue was successfully addressed on December 9, 2026, by combining the EC2-specific owner condition with the global resource account condition:
+
+```json
+"Condition": {
+    "StringEquals": {
+        "ec2:Owner": "amazon",
+        "aws:ResourceAccount": "137112412989"
+    }
+}
+```
+
+Both conditions must evaluate to true for this statement to grant permission.
+
+### Verified Results
+
+| AMI | Expected response | Actual response | Result |
+|---|---|---|---|
+| Amazon Linux | DryRunOperation | DryRunOperation | PASS |
+| Canonical Ubuntu | UnauthorizedOperation | UnauthorizedOperation | PASS |
+
+Only the AMI ID was changed between the two tests, isolating AMI ownership as the variable under investigation.
+
+This solution preserves dynamic Terraform AMI selection without requiring a hardcoded AMI allowlist. Its effectiveness has been verified against the two tested AMIs.
+
+No EC2 instances were launched during testing.
+
+The AMI ownership remediation is successful. Full policy regression testing remains outstanding before the investigation can be formally closed.
 
 ## 9. Validation and Regression Testing
 
 | Test | Expected result | Status |
 |---|---|---|
-| Approved Amazon Linux AMI | Authorized | Pending |
-| Canonical Ubuntu AMI | Denied | Pending |
-| Unauthorized instance type | Denied | Pending |
-| Unauthorized EBS volume size | Denied | Pending |
-| Unauthorized EBS volume type | Denied | Pending |
-| Unauthorized subnet | Denied | Pending |
-| Unauthorized security group | Denied | Pending |
-| Unauthorized environment tag | Denied | Pending |
-| Unauthorized region | Denied | Pending |
+| Approved Amazon Linux AMI | Authorized | PASS |
+| Canonical Ubuntu AMI | Denied | PASS |
+| Unauthorized instance type | Denied | PASS |
+| Unauthorized EBS volume size | Denied | PASS |
+| Unauthorized EBS volume type | Denied | PASS |
+| Unauthorized subnet | Denied | PASS |
+| Unauthorized security group | Denied | PASS |
+| Unauthorized environment tag | Denied | PASS |
+| Unauthorized region | Denied | PASS |
 
-The final policy must preserve the existing security restrictions while allowing approved AMIs.
+### Automated Regression Test Results
+
+- Date: December 10, 2026
+- Script: `scripts/Test-IAMLaunchPolicy.ps1`
+- Total tests: 9
+- Passed: 9
+- Failed: 0
+- Errors: 0
+- Pass rate: 100%
+
+All tests were performed using the AWS CLI with the
+`--dry-run` flag. No infrastructure was provisioned or modified.
+
+All nine authorization response codes matched expectations.
+Independent verification of the specific denial reasons
+remains pending.
+
+**Current results:** 2 of 9 tests passed.
+
+The AMI ownership restriction has been successfully validated against both tested images.
+
+The remaining tests will verify that the revised policy preserves the existing security restrictions. Although several of these restrictions passed earlier tests under previous policy versions, they remain pending against the current policy version.
+
+All authorization tests use the EC2 `--dry-run` parameter to prevent actual resource creation.
 
 ## 10. Operational and Cost Considerations
 
